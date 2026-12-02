@@ -17,7 +17,8 @@
     dawn: { name: 'Nexus Dawn',         anchor: '#dawn',     verb: 'watched' },
     d:    { name: 'Blade Runner 2039',  anchor: '#br2039',   verb: 'read' },
     run:  { name: 'Nowhere to Run',     anchor: '#nowhere',  verb: 'watched' },
-    g:    { name: 'Blade Runner 2049',  anchor: '#film49',   verb: 'watched' }
+    g:    { name: 'Blade Runner 2049',  anchor: '#film49',   verb: 'watched' },
+    cora: { name: 'Blade Runner 2099',  anchor: '#br2099',   verb: 'watched' }
   };
   // story-wide panels that give away an ending, unlocked when that story is finished
   var PANELS = [['#board', 'i'], ['#files', 'i'], ['.broadcast', 'i'], ['#empathy', 'i']];

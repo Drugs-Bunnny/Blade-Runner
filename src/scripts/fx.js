@@ -61,7 +61,7 @@
   };
   var STORIES = { i: ['#origins', 'crane'], tn: ['#tokyo', 'crane'], tw: ['#tokyo2', 'crane'], dh: ['#tokyo3', 'crane'], f: ['#film82', 'unicorn'], gm: ['#game97', 'stick'], b: ['#br2019', 'chicken'],
     bo: ['#blackout', 'crane'], c: ['#br2029', 'stick'], l: ['#lotus', 'lotus'], ll: ['#ll1', 'lotus'], lv: ['#lv1', 'lotus'], dawn: ['#dawn', 'crane'],
-    d: ['#br2039', 'frog'], run: ['#nowhere', 'crane'], g: ['#film49', 'horse'] };
+    d: ['#br2039', 'frog'], run: ['#nowhere', 'crane'], g: ['#film49', 'horse'], cora: ['#br2099', 'crane'] };
   function svg(name) {
     return '<svg viewBox="0 0 48 48" aria-hidden="true">' + FOLD[name].map(function (p, n) { return '<polygon points="' + p + '" class="f' + (n % 2) + '"/>'; }).join('') + '</svg>';
   }

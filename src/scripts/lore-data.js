@@ -149,7 +149,7 @@ window.BR_LORE = {
     ['mead', 'stix', 'Partners, left for dead together on Kalanthia', []],
     ['tyrell', 'rachael', 'Made her, and gave her his niece’s memories', ['f']],
     ['tyrell', 'roy', 'Maker and creation. Roy kills him', ['f']],
-    ['tyrell', 'yotun', 'Brothers', ['c']],
+    ['tyrell', 'yotun', 'Yotun carries Tyrell’s memories', ['c']],
     ['tyrell', 'selwyn', 'Gave him a replicant copy of his dead wife', ['b']],
     ['deckard', 'roy', 'Hunter and hunted. Roy saves his life', ['f']],
     ['deckard', 'rachael', 'Fall in love and leave together', ['f']],
@@ -286,6 +286,11 @@ window.BR_LORE = {
         ['What does K remember hiding in a furnace?', 'A wooden horse', 'A photograph', 'A gun', 'A letter'],
         ['What happens when K takes his baseline test?', 'He fails it badly', 'He passes perfectly', 'Joi takes it for him', 'Luv rigs it'],
         ['Where has Deckard been hiding?', 'The ruins of Las Vegas', 'San Francisco', 'Off-world', 'The San Diego wasteland'],
-        ['Who is Rachael’s child?', 'Dr. Ana Stelline', 'K', 'Joi', 'Freysa']]
+        ['Who is Rachael’s child?', 'Dr. Ana Stelline', 'K', 'Joi', 'Freysa']],
+    cora: [['Whose identity does Cora take to join the LAPD?', 'Marian Jessup’s', 'Greta’s', 'Clotilde’s', 'Helena’s'],
+        ['Whose memory is everyone hunting?', 'Eldon Tyrell’s', 'Niander Wallace’s', 'Marek’s', 'Rachael’s'],
+        ['Who shoots Marek in Mexico City?', 'Cora', 'Olwen', 'Julius', 'Yahya'],
+        ['What was Helena, the woman who raised Cora?', 'One of the first Nexus-1 replicants', 'A human Blade Runner', 'A Wallace scientist', 'A Mercerite priest'],
+        ['Who gives Olwen the Nexus-1 process at the end?', 'Clotilde', 'Julius', 'Ray', 'Greta']]
   }
 };

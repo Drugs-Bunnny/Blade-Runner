@@ -9,7 +9,7 @@ STORY = {
     'i': ('Origins', 'amber'), 'tn': ('Tokyo Nexus', 'pink'), 'tw': ('To Lose Is to Win', 'pink'), 'dh': ('Die With Honor', 'pink'), 'f': ('Blade Runner', 'amber'), 'gm': ('Game', 'cyan'),
     'b': ('2019', 'cyan'), 'bo': ('Black Out', 'dim'), 'c': ('2029', 'cyan'), 'l': ('Black Lotus', 'pink'),
     'll': ('Leaving L.A.', 'pink'), 'lv': ('Las Vegas', 'pink'), 'dawn': ('Nexus Dawn', 'dim'), 'd': ('2039', 'amber'),
-    'run': ('Nowhere to Run', 'dim'), 'g': ('2049', 'amber'),
+    'run': ('Nowhere to Run', 'dim'), 'g': ('2049', 'amber'), 'cora': ('2099', 'rust'),
 }
 FILM_PARTS = {'f': 'Part', 'g': 'Part', 'gm': 'Part'}
 ROMAN = ['I', 'II', 'III', 'IV']
@@ -21,14 +21,14 @@ def chip_label(a):
     if not num: return name, col
     n = int(num)
     if pre in FILM_PARTS: return f'{name} · {ROMAN[n - 1]}', col
-    if pre == 'l': return f'{name} · E{n:02d}', col
+    if pre in ('l', 'cora'): return f'{name} · E{n:02d}', col
     if pre in ('dawn', 'run'): return name, col
     return f'{name} #{n}', col
 
 PEOPLE = [
   ('tyrell', 'Eldon Tyrell', 'Human · Tyrell Corporation', 'Killed 2019', 'rust',
-   'The maker of the Nexus replicants. In 2009 he holds Ilora Stahl responsible for the replicant uprising and orders future models fixed. A replicant he made, Roy Batty, kills him in 2019 when Tyrell can’t give him more life. Decades later his old diary reveals that Yotun is his younger brother, and his sanctum still stands as a monument to his hubris.',
-   ['i10', 'f3', 'c10', 'c12', 'd12']),
+   'The maker of the Nexus replicants. In 2009 he holds Ilora Stahl responsible for the replicant uprising and orders future models fixed. A replicant he made, Roy Batty, kills him in 2019 when Tyrell can’t give him more life. Decades later Yotun learns from Tyrell’s childhood diary that his memories are Tyrell’s own, and Tyrell’s sanctum still stands as a monument to his hubris. In 2099 his recorded memory of making the first Nexus-1s is the prize everyone hunts.',
+   ['i10', 'f3', 'c10', 'c12', 'd12', 'cora3', 'cora7']),
   ('cal', 'Cal Moreaux', 'Human · ex-soldier', 'Alive in 2039', 'amber',
    'A veteran of Kalanthia and a cold-case detective from the slums. Blackmailed into hunting the Nexus 5, he finds it is his sister Nia, and shoots her on live television, by her own plan, to become the first Blade Runner. Thirty years on he is a figure in the city’s underworld, and owes Ash a favour.',
    ['i1', 'i4', 'i6', 'i11', 'i12', 'd9', 'd10', 'd11']),

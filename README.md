@@ -1,6 +1,6 @@
 # Blade Runner Archive
 
-An unofficial fan archive of the Blade Runner saga from 2009 to 2099. It covers every comic, film, game, short and anime in story order, with full-spoiler synopses: comics issue by issue, *Black Lotus* episode by episode, and the films and the 1997 game part by part.
+An unofficial fan archive of the Blade Runner saga from 2009 to 2099. It covers every comic, film, game, short and anime in story order, with full-spoiler synopses: comics issue by issue, *Black Lotus* and *Blade Runner 2099* episode by episode, and the films and the 1997 game part by part.
 
 **Live site:** https://drugs-bunnny.github.io/Blade-Runner/
 
