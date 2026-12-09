@@ -25,7 +25,7 @@ Notes for whoever works on this next, including Claude in a new chat. Read this 
 
 ## Adding a story (checklist)
 
-Each story has a short key (`i` Origins, `tn` Tokyo Nexus, `tw` To Lose Is to Win, `f` the 1982 film, `gm` the game, `b` 2019, `bo` Black Out, `c` 2029, `l` Black Lotus, `ll` Leaving L.A., `lv` Las Vegas, `dawn` Nexus Dawn, `d` 2039, `run` Nowhere to Run, `g` 2049). Entries use the key plus a number as their id (`tw1`, `g3`). A new story needs the following. `python3 tools/check.py` compares the story lists in `reader.js`, `search.js`, `lore.js`, `quiz.js`, `fx.js` and `make_files.py` and fails if one is missing a story or points at a different anchor, so run it before committing.
+Each story has a short key (`i` Origins, `tn` Tokyo Nexus, `tw` To Lose Is to Win, `dh` Die With Honor, `f` the 1982 film, `gm` the game, `b` 2019, `bo` Black Out, `c` 2029, `l` Black Lotus, `ll` Leaving L.A., `lv` Las Vegas, `dawn` Nexus Dawn, `d` 2039, `run` Nowhere to Run, `g` 2049, `cora` Blade Runner 2099). Entries use the key plus a number as their id (`tw1`, `g3`). A new story needs the following. `python3 tools/check.py` compares the story lists in `reader.js`, `search.js`, `lore.js`, `quiz.js`, `fx.js` and `make_files.py` and fails if one is missing a story or points at a different anchor, so run it before committing.
 
 - a `<section id="...">` with a `.vol-banner` and `article.issue` entries in the right `src/pages/eraN.html`, plus sources in that page's footer;
 - `STORIES` in `src/scripts/reader.js` (name, anchor, verb read/watched/played);
@@ -37,7 +37,7 @@ Each story has a short key (`i` Origins, `tn` Tokyo Nexus, `tw` To Lose Is to Wi
 
 ## Official art: links, never copies
 
-Official images stay on the owners' sites. `src/scripts/official.js` puts a small "Official" row on a story banner: a link to the comic's page on titan-comics.com (`/comics/series/<id>-<slug>/`) and/or the studio's own YouTube trailer, which loads only when clicked (youtube-nocookie.com). Open the page or the video and check the uploader before adding a line; `tools/check.py` rejects any other host or a malformed video id. Checked 28 Oct 2026: six Titan series pages, and trailers from Warner Bros. (1982 Final Cut, 2049) and Adult Swim (Black Lotus), and the three 2017 prequel shorts (Black Out 2022, Nexus Dawn 2036, Nowhere to Run 2048) as uploaded by Warner Bros. Not yet covered: To Lose Is to Win, Leaving L.A. and Las Vegas (no Titan series page of their own was found), and Blade Runner 2099 (Prime Video's official teaser is `0Dr8I_RyRCg`; add it when the 2099 section is complete). Still no hosting of covers, stills or logos: permission from Alcon, Warner Bros. or Titan would be needed first.
+Official images stay on the owners' sites. `src/scripts/official.js` puts a small "Official" row on a story banner: a link to the comic's page on titan-comics.com (`/comics/series/<id>-<slug>/`) and/or the studio's own YouTube trailer, which loads only when clicked (youtube-nocookie.com). Open the page or the video and check the uploader before adding a line; `tools/check.py` rejects any other host or a malformed video id. Checked 28 Oct 2026: six Titan series pages, and trailers from Warner Bros. (1982 Final Cut, 2049) and Adult Swim (Black Lotus), and the three 2017 prequel shorts (Black Out 2022, Nexus Dawn 2036, Nowhere to Run 2048) as uploaded by Warner Bros. Not yet covered: To Lose Is to Win, Leaving L.A. and Las Vegas (no Titan series page of their own was found). Added 9 Dec 2026: the Blade Runner 2099 final trailer (`1d4x_eSdqNc`), uploaded by Prime Video and embedded on Amazon's own announcement page. Still no hosting of covers, stills or logos: permission from Alcon, Warner Bros. or Titan would be needed first.
 
 ## Features and where they live
 
@@ -47,7 +47,8 @@ Neil's choices worth keeping: rain is "option D" without drips or traffic swoosh
 
 ## Open items
 
-- **Blade Runner 2099** premieres on Prime Video on 25 November 2026. A scheduled task adds the eight episodes on 28 November on a branch called `add-br2099-episodes`, not on main; check the Actions result, fast-forward merge it, then republish the Claude copy (ids `tv1` to `tv8`, key `tv`, verb watched, in the `#br2099` section of `era3.html`).
+- **Blade Runner 2099** is in (3 Dec 2026): eight episodes, ids `cora1` to `cora8`, key `cora`, verb watched, in `#br2099` of `era3.html`, with a quiz. Where recaps disagree, the page follows the majority or leaves the point open; the notes are in the project doc `claude/br2099-research-2026-11-28.md`. The finale's open questions (whose hand leaves the birthing bag, whether Cora is still human) are left open on purpose.
+- **Die With Honor** (`dh`) has no Voight-Kampff quiz yet; add one when the series has enough plot to ask about.
 - **To Lose Is to Win #2 to #4** are written from Titan's descriptions only. Upgrade them when reviews with plot details appear, or when Neil says what happens, and add quiz questions.
 - **Ideas Neil hasn't taken up yet:** personal notes and star ratings per issue (synced), a monthly check for new releases with a "Coming soon" panel, a list of all Voight-Kampff tests, and letting a test be taken before finishing a story.
 - **Declined:** a "where to get it in Norway" guide.
