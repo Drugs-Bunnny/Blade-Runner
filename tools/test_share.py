@@ -61,7 +61,8 @@ def main():
             fresh.wait_for_timeout(1200)
             top = fresh.evaluate(f"document.getElementById('{anchor}').getBoundingClientRect().top")
             hidden = fresh.evaluate(f"document.getElementById('{anchor}').closest('.view').hidden")
-            if hidden or not (0 <= top < 400):
+            # -2 allows for sub-pixel rounding: on GitHub's runner a banner can land at -0.4px, which is still the top
+            if hidden or not (-2 <= top < 400):
                 problems.append(f"{what}: the copied link doesn't scroll to #{anchor} (view hidden: {hidden}, top: {top:.0f}px)")
             fresh.close()
 
