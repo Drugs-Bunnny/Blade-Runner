@@ -96,7 +96,16 @@ window.BR_LORE = {
       see: [['#f4', 'Blade Runner · IV'], ['#d9', '2039 #9']] },
     { id: 'dolls', t: '“Dolls”', a: ['dolls', 'Doll Squad'],
       d: 'What the desert hunters in Black Lotus call the replicants they shoot for sport. Wallace Jr. later names his hunting team the Doll Squad.',
-      see: [['#l4', 'Black Lotus · E04'], ['#lv1', 'Las Vegas #1']] }
+      see: [['#l4', 'Black Lotus · E04'], ['#lv1', 'Las Vegas #1']] },
+    { id: 'index', t: 'The Index', a: ['(the )Index'],
+      d: 'What the empathy test is called by 2099. Children trained for the job give it. A human passing as a replicant has to keep her empathy low enough not to stand out.',
+      see: [['#cora1', '2099 · E01'], ['#cora5', '2099 · E05'], ['#cora8', '2099 · E08']] },
+    { id: 'nexus-1', t: 'Nexus-1', a: ['Nexus-1', 'Nexus-1s'],
+      d: 'The first replicants Tyrell made, and the longest-lived. By 2099 two are known: Helena and Julius. A recording of Tyrell’s memory of making them is the prize everyone in 2099 is hunting.',
+      see: [['#cora5', '2099 · E05'], ['#cora6', '2099 · E06'], ['#cora7', '2099 · E07']] },
+    { id: 'mercer', t: 'Mercer', a: ['Mercer monastery', 'Mercer broadcast', 'Mercerite'],
+      d: 'A faith with an abandoned monastery and an old broadcast tower in 2099. Helena raised Cora and Elias at the monastery, and Elias takes over the broadcast at the end.',
+      see: [['#cora6', '2099 · E06'], ['#cora8', '2099 · E08']] }
   ],
 
   // ---------- timeline ----------
@@ -129,6 +138,7 @@ window.BR_LORE = {
     { y: 2048, k: 'story', t: 'Nowhere to Run', d: 'An old Nexus-8 farming outside the city gives himself away at the market.', go: '#nowhere' },
     { y: 2049, k: 'story', t: 'Blade Runner 2049', d: 'A replicant Blade Runner finds bones under a dead tree.', go: '#film49' },
     { y: 2049, k: 'world', t: 'The miracle', d: 'K finds Deckard in Las Vegas and brings him to meet his daughter, Dr. Ana Stelline.', go: '#g4', s: ['g'] },
+    { y: 2076, k: 'world', t: 'Namaka', d: 'Olwen and Marek terraform a volcanic world. Marek wants them to fake their deaths and leave together; Olwen refuses.', go: '#cora2', s: ['cora'] },
     { y: 2099, k: 'story', t: 'Blade Runner 2099', d: 'Replicants have won and humans are second-class citizens. A human fugitive posing as a Blade Runner partners with a dying replicant Blade Runner.', go: '#br2099' }
   ],
 
@@ -193,12 +203,12 @@ window.BR_LORE = {
   // x, y on a 700 x 620 drawing (California, not to scale). "in": stories set there.
   places: [
     { id: 'la', n: 'Los Angeles', sn: 'L.A.', x: 252, y: 332, big: true, d: 'Where almost every story begins.',
-      spots: [['Tyrell pyramid', [['#i1', 'Origins'], ['#f3', 'Blade Runner · III'], ['#b9', '2019 #9'], ['#l13', 'Black Lotus · E13'], ['#d12', '2039 #12']]],
+      spots: [['Tyrell pyramid', [['#cora7', '2099 · E07'], ['#i1', 'Origins'], ['#f3', 'Blade Runner · III'], ['#b9', '2019 #9'], ['#l13', 'Black Lotus · E13'], ['#d12', '2039 #12']]],
         ['Sector 6B', [['#i9', 'Origins #9']]],
         ['Bradbury Building', [['#f4', 'Blade Runner · IV']]],
         ['Runciter’s, Chinatown and Animoid Row', [['#gm1', 'The game · I'], ['#gm2', 'The game · II']]],
         ['Sepulveda Sea Wall', [['#c1', '2029 #1'], ['#c4', '2029 #4'], ['#d4', '2039 #4'], ['#g4', '2049 · IV']]],
-        ['LAPD headquarters', [['#c7', '2029 #7'], ['#c8', '2029 #8']]],
+        ['LAPD headquarters', [['#cora1', '2099 · E01'], ['#c7', '2029 #7'], ['#c8', '2029 #8']]],
         ['Wallace Corporation', [['#l9', 'Black Lotus · E09'], ['#g2', '2049 · II']]],
         ['The city market', [['#run1', 'Nowhere to Run']]]] },
     { id: 'farm', n: 'Sapper’s farm', sn: 'Farm', x: 290, y: 292, d: 'A protein farm outside the city, with a dead tree.', go: [['#run1', 'Nowhere to Run'], ['#g1', '2049 · I']] },
@@ -213,10 +223,13 @@ window.BR_LORE = {
   ],
   insets: [
     { id: 'tokyo', n: 'Tokyo', d: 'A missing sister, the Yakuza, the bootleg-replicant maker Cheshire, and the Undercity beneath it all. Omiya, just north, is where Rumika fights her duel.', go: [['#tn1', 'Tokyo Nexus #1'], ['#tn3', 'Tokyo Nexus #3 · Cosmoworld'], ['#tn4', 'Tokyo Nexus #4'], ['#tw3', 'To Lose Is to Win #3 · Omiya'], ['#tw4', 'To Lose Is to Win #4 · the Undercity']] },
-    { id: 'offworld', n: 'Off-world', d: 'Kalanthia, where Cal Moreaux, Mead and Stix fought; a mining colony; Ramanuja station and its worst borough, the Maze; and the colony of Arcadia.', go: [['#i1', 'Origins #1 · Kalanthia'], ['#tw1', 'To Lose Is to Win #1 · Kalanthia'], ['#b5', '2019 #5'], ['#b7', '2019 #7'], ['#b8', '2019 #8'], ['#d12', '2039 #12']] }
+    { id: 'offworld', n: 'Off-world', d: 'Kalanthia, where Cal Moreaux, Mead and Stix fought; a mining colony; Ramanuja station and its worst borough, the Maze; the colony of Arcadia; and Namaka, the volcanic world Olwen and Marek terraformed.', go: [['#i1', 'Origins #1 · Kalanthia'], ['#tw1', 'To Lose Is to Win #1 · Kalanthia'], ['#b5', '2019 #5'], ['#b7', '2019 #7'], ['#b8', '2019 #8'], ['#d12', '2039 #12'], ['#cora2', '2099 · E02 · Namaka']] }
   ],
   unmapped: [
     { n: 'Edens', d: 'Eldon Tyrell’s hometown, reached by spinner.', go: [['#c12', '2029 #12']], s: ['c'] },
+    { n: 'Mexico City', d: 'The refuge humans in 2099 Los Angeles are promised. It is empty, and the newscasts from it are faked.', go: [['#cora4', '2099 · E04'], ['#cora5', '2099 · E05']], s: ['cora'] },
+    { n: 'The Mercer monastery', d: 'The abandoned monastery where Helena raised Cora and Elias, and where she died.', go: [['#cora6', '2099 · E06']], s: ['cora'] },
+    { n: 'The Tyrell launch complex', d: 'An old launch site in the wasteland, where Julius builds his new Nexus-1s.', go: [['#cora7', '2099 · E07'], ['#cora8', '2099 · E08']], s: ['cora'] },
     { n: 'Mesa Echo Erebus', d: 'The battle where Yotun carried Freysa out of an explosion.', go: [['#c7', '2029 #7']] }
   ],
 
