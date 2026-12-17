@@ -1,12 +1,13 @@
 # Maintaining the Blade Runner Archive
 
-Notes for whoever works on this next, including Claude in a new chat. Read this before changing anything. `README.md` describes the site; this file covers how it's built, published and extended, and what's still open.
+Notes for whoever works on this next, including Claude in a new session. Read this before changing anything. `README.md` describes the site; this file covers how it's built, published and extended, and what's still open. `CLAUDE.md` is the short version that Claude Code loads by itself.
 
 ## Where things live
 
 - **Live site:** https://drugs-bunnny.github.io/Blade-Runner/ (GitHub Pages, serves `docs/` on `main`).
 - **Repo:** https://github.com/Drugs-Bunnny/Blade-Runner. Owner: Neil (Stavanger, Norway).
-- **Claude copy:** the artifact at https://claude.ai/artifact/JyUf7D2rmckeP4CuA6udPy, republished from `build/archive.html` after every change. It has no sync and can't be installed; everything else matches the site. It replaced the old copy (claude.ai/artifact/XjsYR8yiFfd5RzPz5aGpXj, frozen at build 40) on 9 Dec 2026.
+- **Claude copy:** the artifact at https://claude.ai/artifact/JyUf7D2rmckeP4CuA6udPy (slug `918e0d76-0ca1-4f5b-a14c-d20cf90845d4`), republished from `build/archive.html` after every change. It has no sync and can't be installed; everything else matches the site. It replaced the old copy (claude.ai/artifact/XjsYR8yiFfd5RzPz5aGpXj, frozen at Build 040) on 9 Dec 2026, because sessions on Neil's current account can't see the old one.
+- **Research and fact-checks:** `notes/`. Each file is a record of its date, so a branch it calls unmerged has since been merged.
 
 ## Rules that must not change
 
@@ -16,24 +17,50 @@ Notes for whoever works on this next, including Claude in a new chat. Read this 
 
 ## Building and publishing
 
-1. Edit files under `src/` (and `tools/make_files.py` for character files, then run `python3 tools/make_files.py`).
-2. Run `python3 build.py`. It writes `docs/index.html`, `docs/sw.js`, `docs/manifest.webmanifest`, `docs/fonts/` and `build/archive.html`. The build number is the commit count plus one when sources are uncommitted, so build, then commit sources and `docs/` together, and the footer matches the commit. A commit that changes only `docs/` leaves the number one behind and `tools/check.py` fails.
-3. Run `python3 tools/check.py` (duplicate ids, broken `#` links, story keys, Lore data, and whether `docs/` is up to date; GitHub runs it on every push too). Then run the browser tests (`tools/test_keyboard.py`, `test_share.py`, `test_offline.py`, `test_hardening.py`, `test_motion.py`, `test_nav.py`, `test_official.py`) after any change to a pop-up or to focus styles (it needs Playwright; GitHub runs it too), and test in Playwright at 390 px and 1280 px wide: no page errors, no horizontal overflow. `test_offline.py` fails if a new file the page loads isn't in the service worker's cache list. A new pop-up that covers the page should be `role="dialog"` with `aria-modal="true"`; `overlay.js` then keeps Tab inside it automatically. Serve `docs/` with `python3 -m http.server` (the service worker and sync need http, not file://).
-4. Commit as Neil (`git -c user.name="Neil" -c user.email="drugsbunny83@gmail.com" commit`), then `git fetch origin main && git push origin main`. Merge branches fast-forward only, so the build number stays right. Deleting branches on GitHub is refused from Claude's sessions, so Neil deletes merged branches himself. The `gh` CLI token hasn't worked in this setup; plain git through the proxy does.
-5. Republish the artifact from `build/archive.html` to the URL above.
-6. Optional: `python3 tools/make_images.py <path to @fontsource node_modules>` refreshes the README screenshots, icons and favicon PNG. Install `@fontsource/jost @fontsource/sorts-mill-goudy @fontsource/michroma @fontsource/barlow @fontsource/share-tech-mono` from npm for real fonts. The site's own copies of those fonts are in `src/fonts/` (the Pages build serves them itself; the Claude copy still loads Google Fonts).
+1. Edit files under `src/`. Character files live in `tools/make_files.py`; after editing it, run `python3 tools/make_files.py`.
+2. Run `python3 build.py`. It writes `docs/index.html`, `docs/sw.js`, `docs/manifest.webmanifest`, `docs/fonts/` and `build/archive.html`.
+   - **Build number:** it's the commit count, plus one when anything outside `docs/` is uncommitted (a change to this file alone counts). So make the change, build, then commit it and `docs/` together, and the footer matches the commit.
+   - **Don't commit `docs/` on its own:** a commit that changes only `docs/` leaves the number one behind, and `tools/check.py` fails.
+   - **Rebuilding just to republish the Claude copy** changes the date stamp in `docs/index.html`. Discard that with `git checkout -- docs/index.html` rather than committing it on its own.
+3. Run `python3 tools/check.py`. It checks duplicate ids, broken `#` links, story keys and Lore data, and whether `docs/` is up to date; GitHub runs it on every push too.
+   - **Browser tests:** after any change to a pop-up or to focus styles, run `tools/test_keyboard.py`, `test_share.py`, `test_offline.py`, `test_hardening.py`, `test_motion.py`, `test_nav.py` and `test_official.py`. They need Playwright, and GitHub runs them too. `test_offline.py` fails if a new file the page loads isn't in the service worker's cache list.
+   - **Layout check:** test in Playwright at 390 px and 1280 px wide: no page errors, no horizontal overflow. Serve `docs/` with `python3 -m http.server`, because the service worker and sync need http, not file://.
+   - **New pop-ups:** a pop-up that covers the page should be `role="dialog"` with `aria-modal="true"`; `overlay.js` then keeps Tab inside it automatically.
+4. Commit as Neil with `git -c user.name="Neil" -c user.email="noreply@users.noreply.github.com" commit`. Then run `git fetch origin main && git push origin main`.
+   - **Branches:** merge fast-forward only, so the build number stays right. GitHub's merge button adds a commit, and squashing removes some; either one makes `tools/check.py` fail on `main`.
+   - **Pull requests:** the check on a pull request always reports `docs/index.html` as out of date, because GitHub tests a merge commit with one commit more than the branch. Go by the check on the branch's own push instead.
+   - **Deleting branches:** GitHub refuses this from Claude's chat sessions (HTTP 403), so give Neil the name of a merged branch and he deletes it from the repo's Branches page.
+   - **`gh`:** in those sessions its token hasn't worked for writes; plain git does. `gh api` works for reading check results.
+5. Republish the Claude copy from `build/archive.html` to the address above. Use `publish_files` with the slug and the live `base_version` from `get_artifact`.
+6. Optional: `python3 tools/make_images.py <path to @fontsource node_modules>` refreshes the README screenshots, icons and favicon PNG.
+   - **Fonts:** for the real fonts, install `@fontsource/jost @fontsource/sorts-mill-goudy @fontsource/michroma @fontsource/barlow @fontsource/share-tech-mono` from npm.
+   - **Where the site's fonts live:** the site's own copies are in `src/fonts/`. The Pages build serves them itself; the Claude copy still loads Google Fonts.
 
 ## Adding a story (checklist)
 
-Each story has a short key (`i` Origins, `tn` Tokyo Nexus, `tw` To Lose Is to Win, `dh` Die With Honor, `f` the 1982 film, `gm` the game, `b` 2019, `bo` Black Out, `c` 2029, `l` Black Lotus, `ll` Leaving L.A., `lv` Las Vegas, `dawn` Nexus Dawn, `d` 2039, `run` Nowhere to Run, `g` 2049, `cora` Blade Runner 2099). Entries use the key plus a number as their id (`tw1`, `g3`). A new story needs the following. `python3 tools/check.py` compares the story lists in `reader.js`, `search.js`, `lore.js`, `quiz.js`, `fx.js` and `make_files.py` and fails if one is missing a story or points at a different anchor, so run it before committing.
+Each story has a short key:
 
-- a `<section id="...">` with a `.vol-banner` and `article.issue` entries in the right `src/pages/eraN.html`, plus sources in that page's footer;
-- `STORIES` in `src/scripts/reader.js` (name, anchor, verb read/watched/played);
-- `STORY` in `src/scripts/search.js`, `NAMES` in `src/scripts/lore.js`, `ANCHOR` and `NAME` in `src/scripts/quiz.js`, `STORIES` (origami figure) in `src/scripts/fx.js`, `STORY` in `tools/make_files.py`;
-- a poster in `ART` in `src/scripts/art.js`, keyed by the section id (this also adds the banner cover);
-- quiz questions under its key in `quiz` in `src/scripts/lore-data.js` (first option is the right one), plus timeline, glossary and map entries there if it adds world events, terms or places;
-- `src/shell/subnav.json`, and the hub's reading-order list and poster wall in `src/pages/archive.html`;
-- character files for anyone now in two or more stories (`tools/make_files.py`), the subnav "people" list, and the "N people" count on the hub and in the README.
+| Key | Story | Key | Story |
+|---|---|---|---|
+| `i` | Origins | `c` | 2029 |
+| `tn` | Tokyo Nexus | `l` | Black Lotus |
+| `tw` | To Lose Is to Win | `ll` | Leaving L.A. |
+| `dh` | Die With Honor | `lv` | Las Vegas |
+| `f` | the 1982 film | `dawn` | Nexus Dawn |
+| `gm` | the game | `d` | 2039 |
+| `b` | 2019 | `run` | Nowhere to Run |
+| `bo` | Black Out | `g` | 2049 |
+| | | `cora` | Blade Runner 2099 |
+
+Entries use the key plus a number as their id (`tw1`, `g3`). A new story needs everything below. `python3 tools/check.py` compares the story lists in `reader.js`, `search.js`, `lore.js`, `quiz.js`, `fx.js` and `make_files.py`, and fails if one is missing a story or points at a different anchor, so run it before committing.
+
+- **Page:** a `<section id="...">` with a `.vol-banner` and `article.issue` entries in the right `src/pages/eraN.html`, plus sources in that page's footer.
+- **Tracker:** `STORIES` in `src/scripts/reader.js` (name, anchor, verb read/watched/played).
+- **Story lists:** `STORY` in `src/scripts/search.js`, `NAMES` in `src/scripts/lore.js`, `ANCHOR` and `NAME` in `src/scripts/quiz.js`, `STORIES` (origami figure) in `src/scripts/fx.js`, and `STORY` in `tools/make_files.py`. A TV story also needs its key in `make_files.py`'s episode-label rule.
+- **Poster:** an entry in `ART` in `src/scripts/art.js`, keyed by the section id. This also adds the banner cover.
+- **Lore:** quiz questions under its key in `quiz` in `src/scripts/lore-data.js` (the first option is the right one), plus timeline, glossary and map entries if it adds world events, terms or places.
+- **Navigation:** `src/shell/subnav.json`, plus the hub's reading-order list and poster wall in `src/pages/archive.html`.
+- **Character files:** files in `tools/make_files.py` for anyone now in two or more stories, the subnav "people" list, and the "N people" count on the hub and in the README.
 
 ## Official art: links, never copies
 
@@ -41,14 +68,54 @@ Official images stay on the owners' sites. `src/scripts/official.js` puts a smal
 
 ## Features and where they live
 
-City animation and era moods (`city.js`), generative music and rain (`score.js`), posters (`art.js`), tracker and spoiler shield (`reader.js`), copy-link buttons (`share.js`), finding your way (`wayfind.js`: sub-menu "you are here", the sticky entry strips built from each section's `article.issue` entries, back to top, and the shrinking player; a section needs three or more entries to get a strip, and `subnav.json` items may carry a third value to put a divider before them), reduce motion (`motion.js` and `motion.css`; scripts ask `BRMotion.reduced()`, and any new reduced-motion rule in a stylesheet must be repeated in `motion.css`, which `tools/check.py` enforces), search (`search.js`), Lore: timeline, glossary, connections, map (`lore-data.js`, `lore.js`), Voight-Kampff quizzes (`quiz.js`), ESPER zoom, origami badges, boot screen and neon flicker (`fx.js`), interface sounds (`sfx.js`), back-button handling for pop-ups (`overlay.js`) and pages (`router.js`), GitHub gist sync (`sync.js`, Pages copy only), offline app (`src/pwa/`).
+| Feature | Where |
+|---|---|
+| City animation and era moods | `city.js` |
+| Generative music and rain | `score.js` |
+| Posters | `art.js` |
+| Tracker and spoiler shield | `reader.js` |
+| Copy-link buttons | `share.js` |
+| Official links and trailers | `official.js` |
+| Finding your way | `wayfind.js` (see below) |
+| Reduce motion | `motion.js` and `motion.css` |
+| Search | `search.js` |
+| Lore: timeline, glossary, connections, map | `lore-data.js`, `lore.js` |
+| Voight-Kampff quizzes | `quiz.js` |
+| ESPER zoom, origami badges, boot screen, neon flicker | `fx.js` |
+| Interface sounds | `sfx.js` |
+| Back button: pop-ups and pages | `overlay.js`, `router.js` |
+| GitHub gist sync (Pages copy only) | `sync.js` |
+| Offline app | `src/pwa/` |
 
-Neil's choices worth keeping: rain is "option D" without drips or traffic swooshes, with the synth well above it; interface sounds are off by default; the favicon and app icon are the eye (option A).
+- **Finding your way (`wayfind.js`):** the sub-menu's "you are here", the sticky entry strips built from each section's `article.issue` entries, back to top, and the shrinking player. A section needs three or more entries to get a strip. Items in `subnav.json` may carry a third value to put a divider before them.
+- **Reduce motion:** scripts ask `BRMotion.reduced()`. Any new reduced-motion rule in a stylesheet must be repeated in `motion.css`, which `tools/check.py` enforces.
+
+Neil's choices worth keeping:
+- Rain is "option D", without drips or traffic swooshes, with the synth well above it.
+- Interface sounds are off by default.
+- The favicon and app icon are the eye (option A).
 
 ## Open items
 
-- **Blade Runner 2099** is in (3 Dec 2026): eight episodes, ids `cora1` to `cora8`, key `cora`, verb watched, in `#br2099` of `era3.html`, with a quiz. Where recaps disagree, the page follows the majority or leaves the point open; the notes are in the project doc `claude/br2099-research-2026-11-28.md`. The finale's open questions (whose hand leaves the birthing bag, whether Cora is still human) are left open on purpose.
-- **Die With Honor** (`dh`) has no Voight-Kampff quiz yet; add one when the series has enough plot to ask about.
-- **To Lose Is to Win #2 to #4** are written from Titan's descriptions only. Upgrade them when reviews with plot details appear, or when Neil says what happens, and add quiz questions.
-- **Ideas Neil hasn't taken up yet:** personal notes and star ratings per issue (synced), a monthly check for new releases with a "Coming soon" panel, a list of all Voight-Kampff tests, and letting a test be taken before finishing a story.
+- **Blade Runner 2099:** the story itself is done.
+  - **Episodes:** all eight have been live since 3 Dec 2026 (key `cora`, ids `cora1` to `cora8`, verb watched, in `#br2099` in `era3.html`), with a quiz.
+  - **Trailer:** since 17 Dec 2026 the banner has Prime Video's final trailer.
+  - **Lore (17 Dec 2026, Build 046):** glossary terms The Index, Nexus-1 and Mercer; Namaka (2076) on the timeline; new map places, with the ones that can't be placed listed as unmapped.
+  - **Source conflicts:** the page follows the majority or leaves the point open; see `notes/br2099-research-2026-11-28.md`. The finale's open questions (whose hand leaves the birthing bag, whether Cora is still human) are left open on purpose.
+  - **Still to do:** check the episodes against Wikipedia once it adds episode summaries. As of 17 Dec 2026 it still calls the show "upcoming", with none.
+- **Die With Honor:**
+  - #1 (4 Nov 2026) and #2 (2 Dec 2026) are out, but there are no reviews with plot detail yet. No quiz yet.
+  - #2's entry is a placeholder, because Titan's description of #2 repeats #1's.
+  - #3 is due on 13 Jan 2027. #4 has no description or date yet; watch Titan's March 2027 solicitations.
+  - Listing sites that show To Lose Is to Win's collection blurb for #2 are wrong. So is Titan's series page showing #2 on 17 Feb 2027: release lists and the digital edition confirm 2 Dec.
+- **To Lose Is to Win #2 to #4** are written from Titan's descriptions only. Upgrade them when reviews with plot details appear, or when Neil says what happens, and add quiz questions. None found as of 17 Dec 2026.
+- **Settled on 9 Dec 2026:**
+  - Isobel snapping Selwyn's neck in 2019 #12 is confirmed by AvP Central and The Daily Fandom.
+  - Wojciech's rank is still disputed (captain or chief), so the 2019 entries call her Ash's "boss".
+  - The page already explains why it uses "Rumika" rather than "Rumiko".
+- **Ideas Neil hasn't taken up yet:**
+  - personal notes and star ratings per issue (synced)
+  - a monthly check for new releases, with a "Coming soon" panel
+  - a list of all Voight-Kampff tests
+  - letting a test be taken before finishing a story
 - **Declined:** a "where to get it in Norway" guide.
