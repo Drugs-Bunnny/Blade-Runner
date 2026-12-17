@@ -6,7 +6,7 @@ Notes for whoever works on this next, including Claude in a new chat. Read this 
 
 - **Live site:** https://drugs-bunnny.github.io/Blade-Runner/ (GitHub Pages, serves `docs/` on `main`).
 - **Repo:** https://github.com/Drugs-Bunnny/Blade-Runner. Owner: Neil (Stavanger, Norway).
-- **Claude copy:** the artifact at https://claude.ai/artifact/XjsYR8yiFfd5RzPz5aGpXj, republished from `build/archive.html` after every change. It has no sync and can't be installed; everything else matches the site.
+- **Claude copy:** the artifact at https://claude.ai/artifact/JyUf7D2rmckeP4CuA6udPy, republished from `build/archive.html` after every change. It has no sync and can't be installed; everything else matches the site. It replaced the old copy (claude.ai/artifact/XjsYR8yiFfd5RzPz5aGpXj, frozen at build 40) on 9 Dec 2026.
 
 ## Rules that must not change
 
@@ -19,7 +19,7 @@ Notes for whoever works on this next, including Claude in a new chat. Read this 
 1. Edit files under `src/` (and `tools/make_files.py` for character files, then run `python3 tools/make_files.py`).
 2. Run `python3 build.py`. It writes `docs/index.html`, `docs/sw.js`, `docs/manifest.webmanifest`, `docs/fonts/` and `build/archive.html`. The build number is the commit count plus one when sources are uncommitted, so build, then commit sources and `docs/` together, and the footer matches the commit. A commit that changes only `docs/` leaves the number one behind and `tools/check.py` fails.
 3. Run `python3 tools/check.py` (duplicate ids, broken `#` links, story keys, Lore data, and whether `docs/` is up to date; GitHub runs it on every push too). Then run the browser tests (`tools/test_keyboard.py`, `test_share.py`, `test_offline.py`, `test_hardening.py`, `test_motion.py`, `test_nav.py`, `test_official.py`) after any change to a pop-up or to focus styles (it needs Playwright; GitHub runs it too), and test in Playwright at 390 px and 1280 px wide: no page errors, no horizontal overflow. `test_offline.py` fails if a new file the page loads isn't in the service worker's cache list. A new pop-up that covers the page should be `role="dialog"` with `aria-modal="true"`; `overlay.js` then keeps Tab inside it automatically. Serve `docs/` with `python3 -m http.server` (the service worker and sync need http, not file://).
-4. Commit as Neil (`git -c user.name="Neil" -c user.email="drugsbunny83@gmail.com" commit`), then `git fetch origin main && git push origin main`. The `gh` CLI token hasn't worked in this setup; plain git through the proxy does.
+4. Commit as Neil (`git -c user.name="Neil" -c user.email="drugsbunny83@gmail.com" commit`), then `git fetch origin main && git push origin main`. Merge branches fast-forward only, so the build number stays right. Deleting branches on GitHub is refused from Claude's sessions, so Neil deletes merged branches himself. The `gh` CLI token hasn't worked in this setup; plain git through the proxy does.
 5. Republish the artifact from `build/archive.html` to the URL above.
 6. Optional: `python3 tools/make_images.py <path to @fontsource node_modules>` refreshes the README screenshots, icons and favicon PNG. Install `@fontsource/jost @fontsource/sorts-mill-goudy @fontsource/michroma @fontsource/barlow @fontsource/share-tech-mono` from npm for real fonts. The site's own copies of those fonts are in `src/fonts/` (the Pages build serves them itself; the Claude copy still loads Google Fonts).
 
