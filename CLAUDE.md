@@ -22,7 +22,7 @@ An unofficial fan archive of the Blade Runner saga, built into a single page and
 
 The build number is the commit count, so `main` only moves by **fast-forward**. Don't use GitHub's merge or squash buttons.
 
-- The check on a pull request fails with "docs/index.html is out of date", because GitHub tests a merge commit. That failure alone is expected; go by the check on the branch's own push.
+- The check on a pull request tests the branch's own head, not GitHub's merge commit (`ref:` in `.github/workflows/check.yml`), so it should be green. If "docs/index.html is out of date" appears there, the branch really needs a rebuild.
 - If `main` has moved, rebase the branch, rebuild and commit again before fast-forwarding.
 
 ## Background

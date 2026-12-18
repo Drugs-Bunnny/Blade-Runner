@@ -28,7 +28,7 @@ Notes for whoever works on this next, including Claude in a new session. Read th
    - **New pop-ups:** a pop-up that covers the page should be `role="dialog"` with `aria-modal="true"`; `overlay.js` then keeps Tab inside it automatically.
 4. Commit as Neil with `git -c user.name="Neil" -c user.email="noreply@users.noreply.github.com" commit`. Then run `git fetch origin main && git push origin main`.
    - **Branches:** merge fast-forward only, so the build number stays right. GitHub's merge button adds a commit, and squashing removes some; either one makes `tools/check.py` fail on `main`.
-   - **Pull requests:** the check on a pull request always reports `docs/index.html` as out of date, because GitHub tests a merge commit with one commit more than the branch. Go by the check on the branch's own push instead.
+   - **Pull requests:** since 18 Dec 2026 the check on a pull request checks out the branch's head (`ref:` in `check.yml`). Before that it tested GitHub's merge commit, which is one commit ahead, so it always failed with `docs/index.html` out of date. A red check there now means a real problem.
    - **Deleting branches:** GitHub refuses this from Claude's chat sessions (HTTP 403), so give Neil the name of a merged branch and he deletes it from the repo's Branches page.
    - **`gh`:** in those sessions its token hasn't worked for writes; plain git does. `gh api` works for reading check results.
 5. Republish the Claude copy from `build/archive.html` to the address above. Use `publish_files` with the slug and the live `base_version` from `get_artifact`.

@@ -16,6 +16,10 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0   # the build number is the commit count, so the full history is needed
+          # on a pull request, test the branch's own head rather than GitHub's merge commit: main only
+          # moves by fast-forward, so the head is what lands, and the merge commit's extra commit
+          # would put the build number one ahead of docs/
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
