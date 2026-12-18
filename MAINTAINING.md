@@ -28,6 +28,7 @@ Notes for whoever works on this next, including Claude in a new session. Read th
    - **New pop-ups:** a pop-up that covers the page should be `role="dialog"` with `aria-modal="true"`; `overlay.js` then keeps Tab inside it automatically.
 4. Commit as Neil with `git -c user.name="Neil" -c user.email="noreply@users.noreply.github.com" commit`. Then run `git fetch origin main && git push origin main`.
    - **Branches:** merge fast-forward only, so the build number stays right. GitHub's merge button adds a commit, and squashing removes some; either one makes `tools/check.py` fail on `main`.
+   - **If the merge button was used anyway:** rebuild on `main` with a small source change (a note here is enough) and commit both together. PR 1 (18 Dec 2026) was merged that way and fixed like this.
    - **Pull requests:** since 18 Dec 2026 the check on a pull request checks out the branch's head (`ref:` in `check.yml`). Before that it tested GitHub's merge commit, which is one commit ahead, so it always failed with `docs/index.html` out of date. A red check there now means a real problem.
    - **Deleting branches:** GitHub refuses this from Claude's chat sessions (HTTP 403), so give Neil the name of a merged branch and he deletes it from the repo's Branches page.
    - **`gh`:** in those sessions its token hasn't worked for writes; plain git does. `gh api` works for reading check results.
