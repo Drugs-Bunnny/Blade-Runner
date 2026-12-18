@@ -28,7 +28,7 @@ Notes for whoever works on this next, including Claude in a new session. Read th
    - **New pop-ups:** a pop-up that covers the page should be `role="dialog"` with `aria-modal="true"`; `overlay.js` then keeps Tab inside it automatically.
 4. Commit as Neil with `git -c user.name="Neil" -c user.email="noreply@users.noreply.github.com" commit`. Then run `git fetch origin main && git push origin main`.
    - **Branches:** merge fast-forward only, so the build number stays right. GitHub's merge button adds a commit, and squashing removes some; either one makes `tools/check.py` fail on `main`.
-   - **Pull requests:** the check on a pull request always reports `docs/index.html` as out of date, because GitHub tests a merge commit with one commit more than the branch. Go by the check on the branch's own push instead.
+   - **Pull requests:** since 18 Dec 2026 the check on a pull request checks out the branch's head (`ref:` in `check.yml`). Before that it tested GitHub's merge commit, which is one commit ahead, so it always failed with `docs/index.html` out of date. A red check there now means a real problem.
    - **Deleting branches:** GitHub refuses this from Claude's chat sessions (HTTP 403), so give Neil the name of a merged branch and he deletes it from the repo's Branches page.
    - **`gh`:** in those sessions its token hasn't worked for writes; plain git does. `gh api` works for reading check results.
 5. Republish the Claude copy from `build/archive.html` to the address above. Use `publish_files` with the slug and the live `base_version` from `get_artifact`.
@@ -70,9 +70,9 @@ Official images stay on the owners' sites. `src/scripts/official.js` puts a smal
 
 | Feature | Where |
 |---|---|
-| City animation and era moods | `city.js` |
+| City animation, era moods and the painted hero backdrop | `city.js` (`backdrop()`) |
 | Generative music and rain | `score.js` |
-| Posters | `art.js` |
+| Posters | `art.js` (see below) |
 | Tracker and spoiler shield | `reader.js` |
 | Copy-link buttons | `share.js` |
 | Official links and trailers | `official.js` |
@@ -88,6 +88,7 @@ Official images stay on the owners' sites. `src/scripts/official.js` puts a smal
 | Offline app | `src/pwa/` |
 
 - **Finding your way (`wayfind.js`):** the sub-menu's "you are here", the sticky entry strips built from each section's `article.issue` entries, back to top, and the shrinking player. A section needs three or more entries to get a strip. Items in `subnav.json` may carry a third value to put a divider before them.
+- **Posters (`art.js`, redone 18 Dec 2026):** one "case plate" series. Each story gets an abstract motif drawn from its own themes (a lifespan ring for the 1982 film, a braced spine for 2019, a dig section for 2049, a mask for 2099 and so on) over a layered, fogged city, with grain and a shared frame: case number in reading order (`ORDER`), story year, the banner's Japanese word (`jp`), title and a serial strip. Motifs must stay abstract: no recreated shots, poster layouts, logos or likenesses. A new story needs an `ART` entry with `jp` and a place in `ORDER`.
 - **Reduce motion:** scripts ask `BRMotion.reduced()`. Any new reduced-motion rule in a stylesheet must be repeated in `motion.css`, which `tools/check.py` enforces.
 
 Neil's choices worth keeping:
