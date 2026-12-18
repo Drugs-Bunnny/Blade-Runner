@@ -290,11 +290,47 @@
     cx.restore();
   }
 
+  // the painted backdrop behind the moving city: cloud banks lit from below, far arcology spires
+  // standing in the smog with rings of light and a sky-bridge, and a low band of distant towers.
+  // Original shapes in each view's own colours; drawn once per layout into the sky layer.
+  function backdrop() {
+    var dust = !!mood.dust, faint = mood.eye ? .6 : 1;
+    // cloud banks
+    for (var c = 0; c < 7; c++) {
+      var cy = H * (.06 + rnd(c + 400) * .34), cw = W * (.35 + rnd(c + 410) * .5), ch = H * (.04 + rnd(c + 420) * .06), cxp = rnd(c + 430) * W;
+      var cg = cx.createLinearGradient(0, cy - ch, 0, cy + ch); cg.addColorStop(0, rgba(mood.haze, 0)); cg.addColorStop(.7, rgba(mood.haze, .16 * faint)); cg.addColorStop(1, rgba(mood.glow, .12 * faint));
+      cx.fillStyle = cg; cx.beginPath(); cx.ellipse(cxp, cy, cw / 2, ch, 0, 0, 7); cx.fill();
+    }
+    // far spires
+    var n = W < 760 ? 3 : 5, bridge = [];
+    for (var s = 0; s < n; s++) {
+      var sx = W * ((s + .3 + rnd(s + 440) * .4) / n), sh = H * (.55 + rnd(s + 450) * .3), sw = 14 + rnd(s + 460) * 26, top = H - sh;
+      cx.fillStyle = dust ? 'rgba(150,80,35,' + .35 * faint + ')' : 'rgba(20,26,44,' + .8 * faint + ')';
+      cx.beginPath(); cx.moveTo(sx - sw, H); cx.lineTo(sx - sw * .55, top + sh * .25); cx.lineTo(sx - 2, top); cx.lineTo(sx + 2, top); cx.lineTo(sx + sw * .55, top + sh * .25); cx.lineTo(sx + sw, H); cx.fill();
+      cx.fillRect(sx - .6, top - H * .06, 1.2, H * .06);
+      for (var r = 0; r < 4; r++) { var ry = top + sh * (.2 + r * .17), half = sw * (.55 + r * .1);
+        cx.fillStyle = rgba(mood.glow, (.22 - r * .03) * faint); cx.fillRect(sx - half, ry, half * 2, 1.5);
+        var rg = cx.createRadialGradient(sx, ry, 0, sx, ry, half * 2.4); rg.addColorStop(0, rgba(mood.glow, .1 * faint)); rg.addColorStop(1, rgba(mood.glow, 0)); cx.fillStyle = rg; cx.fillRect(sx - half * 2.4, ry - half * 2.4, half * 4.8, half * 4.8); }
+      if (!dust) { cx.fillStyle = 'rgba(255,70,70,' + .8 * faint + ')'; cx.fillRect(sx - 1, top - H * .06 - 2, 2, 2); }
+      bridge.push({ x: sx, y: top + sh * .42, w: sw });
+    }
+    if (bridge.length > 2) { var a = bridge[1], b = bridge[2], by = Math.max(a.y, b.y);
+      cx.fillStyle = dust ? 'rgba(130,70,30,' + .35 * faint + ')' : 'rgba(24,32,52,' + .85 * faint + ')'; cx.fillRect(a.x, by, b.x - a.x, 4);
+      for (var l = a.x + 6; l < b.x - 4; l += 9) { cx.fillStyle = rgba(mood.glow, .35 * faint); cx.fillRect(l, by + 1, 3, 1.5); } }
+    // a low band of distant towers in the haze
+    for (var x = 0, k = 0; x < W; k++) { var tw = 6 + rnd(k + 470) * 16, th = H * (.06 + rnd(k + 480) * .14);
+      cx.fillStyle = dust ? 'rgba(120,60,25,' + .3 * faint + ')' : 'rgba(24,30,50,' + .7 * faint + ')'; cx.fillRect(x, H - th - H * .12, tw, th + H * .12);
+      if (!dust && rnd(k + 490) > .6) { cx.fillStyle = rgba(mood.glow, .45 * faint); cx.fillRect(x + tw / 2, H - th - H * .12 + 4, 1.5, 1.5); }
+      x += tw + 1 + rnd(k + 500) * 4; }
+    var hz = cx.createLinearGradient(0, H * .6, 0, H); hz.addColorStop(0, rgba(mood.haze, 0)); hz.addColorStop(1, rgba(mood.haze, (dust ? .3 : .22) * faint));
+    cx.fillStyle = hz; cx.fillRect(0, H * .6, W, H * .4);
+  }
+
   // the sky and the dark edge behind the hero text never move: drawn once per layout and copied
   var skyLayer = document.createElement('canvas'), shadeLayer = document.createElement('canvas'), skyKey = '';
   function paintStatic() {
     skyLayer.width = shadeLayer.width = W; skyLayer.height = shadeLayer.height = H;
-    var real = cx; cx = skyLayer.getContext('2d'); sky(); cx = shadeLayer.getContext('2d');
+    var real = cx; cx = skyLayer.getContext('2d'); sky(); backdrop(); cx = shadeLayer.getContext('2d');
     if (mood.dust) { cx.fillStyle = 'rgba(230,140,60,.12)'; cx.fillRect(0, 0, W, H); }
     var v = cx.createLinearGradient(0, 0, W * .7, 0); v.addColorStop(0, 'rgba(7,9,16,' + (mood.dust ? .62 : .42) + ')'); v.addColorStop(1, 'rgba(7,9,16,0)');
     cx.fillStyle = v; cx.fillRect(0, 0, W, H); cx = real;

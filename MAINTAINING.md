@@ -70,9 +70,9 @@ Official images stay on the owners' sites. `src/scripts/official.js` puts a smal
 
 | Feature | Where |
 |---|---|
-| City animation and era moods | `city.js` |
+| City animation, era moods and the painted hero backdrop | `city.js` (`backdrop()`) |
 | Generative music and rain | `score.js` |
-| Posters | `art.js` |
+| Posters | `art.js` (see below) |
 | Tracker and spoiler shield | `reader.js` |
 | Copy-link buttons | `share.js` |
 | Official links and trailers | `official.js` |
@@ -88,6 +88,7 @@ Official images stay on the owners' sites. `src/scripts/official.js` puts a smal
 | Offline app | `src/pwa/` |
 
 - **Finding your way (`wayfind.js`):** the sub-menu's "you are here", the sticky entry strips built from each section's `article.issue` entries, back to top, and the shrinking player. A section needs three or more entries to get a strip. Items in `subnav.json` may carry a third value to put a divider before them.
+- **Posters (`art.js`, redone 18 Dec 2026):** one "case plate" series. Each story gets an abstract motif drawn from its own themes (a lifespan ring for the 1982 film, a braced spine for 2019, a dig section for 2049, a mask for 2099 and so on) over a layered, fogged city, with grain and a shared frame: case number in reading order (`ORDER`), story year, the banner's Japanese word (`jp`), title and a serial strip. Motifs must stay abstract: no recreated shots, poster layouts, logos or likenesses. A new story needs an `ART` entry with `jp` and a place in `ORDER`.
 - **Reduce motion:** scripts ask `BRMotion.reduced()`. Any new reduced-motion rule in a stylesheet must be repeated in `motion.css`, which `tools/check.py` enforces.
 
 Neil's choices worth keeping:
