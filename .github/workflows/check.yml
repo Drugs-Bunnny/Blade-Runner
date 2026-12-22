@@ -56,3 +56,5 @@ jobs:
         run: python3 tools/test_nav.py
       - name: Official-link tests
         run: python3 tools/test_official.py
+      - name: Progress and spoiler-shield tests
+        run: python3 tools/test_progress.py

@@ -129,9 +129,9 @@
       if (i && y - years[i - 1] >= 5) html += '<li class="tl-gap" aria-hidden="true"><span>' + (y - years[i - 1]) + ' years</span></li>';
       var items = by[y].filter(function (e) { return filter === 'all' || e.k === filter; });
       html += '<li class="tl-year ' + era(y) + '" id="tl-' + y + '"' + (items.length ? '' : ' hidden') + '><div class="tl-y">' + esc(by[y][0].when || y) + '</div><div class="tl-evs">' +
-        items.map(function (e, n) {
-          var key = 'tl:' + y + ':' + n, lock = locked(e.s, key);
-          return '<div class="tl-ev k-' + e.k + '"><div class="tl-k">' + (e.k === 'world' ? 'The world' : 'Story') + '</div><h3><a href="' + e.go + '">' + esc(e.t) + '</a></h3>' +
+        items.map(function (e) {
+          var key = 'tl:' + y + ':' + e.t, lock = locked(e.s, key);
+          return '<div class="tl-ev k-' + e.k + '"><div class="tl-k">' + (e.k === 'world' ? 'The world' : 'Story') + '</div><h3>' + (lock ? 'Hidden event' : '<a href="' + e.go + '">' + esc(e.t) + '</a>') + '</h3>' +
             (lock ? veil(e.s, key) : '<p>' + esc(e.d) + '</p>') + '</div>';
         }).join('') + '</div></li>';
     });

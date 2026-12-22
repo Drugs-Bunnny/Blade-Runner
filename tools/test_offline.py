@@ -81,7 +81,7 @@ def main():
             shown = pg.evaluate(f"(() => {{ const v = document.getElementById('{view}'); return !!v && !v.hidden && !!v.querySelector('{probe}') || !!document.querySelector('#{view}{probe}') }})()")
             if not shown:
                 problems.append(f"offline: the {view} view did not render")
-        fonts_ok = pg.evaluate("document.fonts.check('700 16px \"Chakra Petch\"') && document.fonts.check('16px Barlow') && document.fonts.check('16px \"Share Tech Mono\"')")
+        fonts_ok = pg.evaluate("document.fonts.check('700 16px Jost') && document.fonts.check('16px Michroma') && document.fonts.check('16px Barlow') && document.fonts.check('16px \"Share Tech Mono\"')")
         if not fonts_ok:
             problems.append("offline: the fonts are not available")
         loaded_fonts = pg.evaluate("[...document.fonts].filter(f => f.status === 'loaded').length")
