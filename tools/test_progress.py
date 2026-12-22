@@ -8,6 +8,9 @@
 3. With the spoiler shield on, locked timeline events and unread entries must not show their titles.
 4. In Calm mode the Lore map and connections must not have outlines round every marker.
 5. A quiz answer must be marked right or wrong in words, not only in colour.
+6. A shared link opened for the first time must hide spoilers and ask, once.
+7. A misspelt search must find the nearest word, without giving away a name the shield hides.
+8. The search button must stay on the first line of the top bar on narrow phones.
 """
 import functools
 import http.server
@@ -116,6 +119,7 @@ def shield(ctx, base):
 
 def calm(ctx, base):   # the context asks for reduced motion
     pg = ctx.new_page()
+    pg.add_init_script("localStorage.setItem('br-shield', '0')")
     pg.goto(base + "#lore")
     pg.wait_for_timeout(400)
     n, boxed = pg.evaluate("(() => { const c = [...document.querySelectorAll('.cx-n circle, .mp-pin circle')]; return [c.length, c.filter(x => getComputedStyle(x).outlineStyle !== 'none').length]; })()")
@@ -145,12 +149,70 @@ def quiz(ctx, base):
     pg.close()
 
 
+def first_visit(ctx, base):
+    pg = ctx.new_page()
+    pg.goto(base + "#b12")
+    pg.wait_for_selector(".askshield")
+    check(pg.evaluate("document.getElementById('b12').classList.contains('veiled')"), "shared link: the entry is not hidden on a first visit")
+    check(stored(pg, "br-shield") is None, "shared link: a choice was saved before the reader answered")
+    pg.click(".as-show")
+    check(not pg.evaluate("document.getElementById('b12').classList.contains('veiled')") and pg.locator(".askshield").count() == 0, "shared link: Show everything didn't")
+    pg.reload()
+    check(pg.locator(".askshield").count() == 0, "shared link: asked again after an answer")
+    pg.evaluate("localStorage.clear()")
+    pg.reload()
+    pg.click(".as-hide")
+    pg.reload()
+    check(pg.locator(".askshield").count() == 0 and pg.evaluate("BRReader.shield()"), "shared link: Keep hidden was not remembered")
+    pg.evaluate("localStorage.clear()")
+    pg.goto(base + "#archive")
+    pg.reload()
+    check(pg.locator(".askshield").count() == 0 and not pg.evaluate("BRReader.shield()"), "front page: the spoiler question should only come with a link to something")
+    pg.close()
+
+
+def spelling(ctx, base):
+    pg = ctx.new_page()
+    pg.goto(base)
+    pg.click("#searchbtn")
+
+    def search(q):
+        pg.fill("#searchinput", q)
+        pg.wait_for_timeout(300)
+        return pg.inner_text("#searchstatus"), pg.locator("a.sr").count()
+    for typed, meant in (("racheal", "rachael"), ("deckerd", "deckard"), ("voigt kampf", "voight kampf"), ("tyrrell", "tyrell"), ("Walace", "wallace")):
+        status, n = search(typed)
+        check(n > 0 and f"Showing “{meant}”" in status, f"search: {typed!r} gave {status!r}")
+    status, n = search("rachael")
+    check(n > 0 and "Showing “" not in status, "search: a correctly spelt word was corrected")
+    status, n = search("qqzzxxy")
+    check(n == 0 and status == "No matches.", f"search: nonsense gave {status!r}")
+    # Isaac is only named in Origins entries, so with the shield on a near miss must not name him
+    pg.evaluate("localStorage.setItem('br-shield', '1')")
+    pg.reload()
+    pg.click("#searchbtn")
+    status, n = search("isaca")
+    check("isaac" not in status.lower() and n == 0, f"search: the shield was sidestepped by a misspelling ({status!r})")
+    pg.close()
+
+
+def top_bar(ctx, base):
+    pg = ctx.new_page()
+    for width in (320, 360, 375, 390, 412):
+        pg.set_viewport_size({"width": width, "height": 800})
+        pg.goto(base + "#lore")
+        pg.evaluate("document.fonts.ready")
+        same = pg.evaluate("(() => { const m = s => { const r = document.querySelector(s).getBoundingClientRect(); return r.top + r.height / 2; }; return Math.abs(m('#searchbtn') - m('nav.bar .brand')) < 8; })()")
+        check(same, f"top bar: the search button wraps at {width} px")
+    pg.close()
+
+
 def main():
     srv, base = serve()
     with sync_playwright() as p:
         browser = p.chromium.launch()
         errors = []
-        for test in (two_copies, reset_and_sync, shield, calm, quiz):
+        for test in (two_copies, reset_and_sync, shield, calm, quiz, first_visit, spelling, top_bar):
             ctx = browser.new_context(viewport={"width": 390, "height": 844}, reduced_motion="reduce", service_workers="block")
             ctx.set_default_timeout(15000)
             ctx.on("weberror", lambda e: errors.append(str(e.error)))

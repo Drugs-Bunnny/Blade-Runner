@@ -146,6 +146,15 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   nav.bar .wrap { gap: 4px 12px; }
   nav.bar .wrap > a:not(.brand) { font-size: .74rem; letter-spacing: .06em; }
 }
+/* narrower phones: tighten the links so the search button stays on the same line */
+@media (max-width: 408px) {
+  nav.bar .wrap:not(.sub) { gap: 4px 9px; }
+  nav.bar .wrap > a:not(.brand) { font-size: .68rem; letter-spacing: .02em; }
+}
+@media (max-width: 350px) {
+  nav.bar .wrap:not(.sub) { gap: 4px 7px; }
+  nav.bar .wrap > a:not(.brand) { font-size: .58rem; letter-spacing: 0; }
+}
 
 /* ---------- search ---------- */
 .searchbtn { display: inline-grid; place-items: center; width: 30px; height: 30px; margin: -6px 0 -6px 4px; border: 1px solid var(--line); border-radius: 50%; background: none; color: var(--ink); cursor: pointer; padding: 0; flex: none; }

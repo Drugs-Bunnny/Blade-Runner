@@ -56,3 +56,9 @@
 .vol-banner .share-btn { border-color: var(--c); color: var(--c); }
 .vol-banner .share-btn:hover { background: var(--c); color: var(--night); }
 @media print { .share-btn, .share-row { display: none; } }
+/* the question a first-time visitor gets when a shared link brought them here */
+.askshield { position: fixed; z-index: 30; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); width: min(560px, calc(100% - 20px)); padding: 14px 16px; background: rgba(11,17,32,.97); border: 1px solid var(--pink); box-shadow: 0 0 30px -8px var(--glow-pink), 0 10px 40px rgba(0,0,0,.6); }
+.askshield p { margin: 0 0 12px; font-size: .98rem; line-height: 1.45; }
+.askshield div { display: flex; flex-wrap: wrap; gap: 10px; }
+.askshield button { flex: 1 1 auto; min-height: 44px; padding: 8px 14px; font-family: var(--font-mono); font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; background: none; color: var(--ink); border: 1px solid var(--line); }
+.askshield .as-hide { background: var(--pink); border-color: var(--pink); color: var(--night); }
