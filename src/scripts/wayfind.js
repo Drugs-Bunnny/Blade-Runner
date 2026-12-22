@@ -35,8 +35,8 @@
       lastGroup = group;
       var l = document.createElement('a'); l.href = '#' + a.id; l.textContent = label;
       var name = (arc ? arc + ': ' : '') + (h ? h.textContent : label);
-      l.title = name; l.setAttribute('aria-label', arc ? arc + ' ' + label + ', ' + (h ? h.textContent : '') : label + (h ? ', ' + h.textContent : ''));
-      s.appendChild(l); links.push({ el: l, target: a, id: a.id });
+      var full = arc ? arc + ' ' + label + ', ' + (h ? h.textContent : '') : label + (h ? ', ' + h.textContent : ''), bare = (arc ? arc + ' ' : '') + label;
+      s.appendChild(l); links.push({ el: l, target: a, id: a.id, name: name, full: full, bare: bare });
     });
     host.parentNode.insertBefore(s, host);
     s.addEventListener('scroll', function () { fade(s); }, { passive: true });
@@ -45,7 +45,11 @@
   function visible(el) { return !!(el.offsetParent || el.getClientRects().length) && !el.closest('[hidden]'); }
   function paintStrips() {
     if (!window.BRReader) return;
-    strips.forEach(function (s) { s.links.forEach(function (l) { l.el.classList.toggle('done', window.BRReader.isRead(l.id)); }); });
+    strips.forEach(function (s) { s.links.forEach(function (l) {
+      var done = window.BRReader.isRead(l.id), hide = window.BRReader.shield() && !done;   // entry titles can give things away
+      l.el.classList.toggle('done', done);
+      l.el.title = hide ? l.bare : l.name; l.el.setAttribute('aria-label', hide ? l.bare : l.full);
+    }); });
   }
   if (window.BRReader) { window.BRReader.onChange(paintStrips); paintStrips(); }
 

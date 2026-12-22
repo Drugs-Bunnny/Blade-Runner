@@ -13,7 +13,7 @@ Notes for whoever works on this next, including Claude in a new session. Read th
 
 - **No copyrighted material.** No official covers, stills, character likenesses, film logos or title lettering, soundtrack or "Blade Runner Blues" audio, and no real brands in the city's billboards. All posters, icons, music and sounds are original and generated in code.
 - **Synopses are original summaries.** Every fact comes from a source listed in that era's footer. If only a publisher blurb exists, say so on the page rather than invent plot.
-- **Spoilers:** the site is full-spoiler by design, but anything new must respect the spoiler shield (`s:` story keys in `lore-data.js`, `data-spoils` on files).
+- **Spoilers:** the site is full-spoiler by design, but anything new must respect the spoiler shield (`s:` story keys in `lore-data.js`, `data-spoils` on files). Story banners, volume intros and era intros always show, and search finds them, so keep plot turns out of them.
 
 ## Building and publishing
 
@@ -23,7 +23,7 @@ Notes for whoever works on this next, including Claude in a new session. Read th
    - **Don't commit `docs/` on its own:** a commit that changes only `docs/` leaves the number one behind, and `tools/check.py` fails.
    - **Rebuilding just to republish the Claude copy** changes the date stamp in `docs/index.html`. Discard that with `git checkout -- docs/index.html` rather than committing it on its own.
 3. Run `python3 tools/check.py`. It checks duplicate ids, broken `#` links, story keys and Lore data, and whether `docs/` is up to date; GitHub runs it on every push too.
-   - **Browser tests:** after any change to a pop-up or to focus styles, run `tools/test_keyboard.py`, `test_share.py`, `test_offline.py`, `test_hardening.py`, `test_motion.py`, `test_nav.py` and `test_official.py`. They need Playwright, and GitHub runs them too. `test_offline.py` fails if a new file the page loads isn't in the service worker's cache list.
+   - **Browser tests:** after any change to a pop-up or to focus styles, run `tools/test_keyboard.py`, `test_share.py`, `test_offline.py`, `test_hardening.py`, `test_motion.py`, `test_nav.py`, `test_official.py` and `test_progress.py`. They need Playwright, and GitHub runs them too. `test_offline.py` fails if a new file the page loads isn't in the service worker's cache list.
    - **Layout check:** test in Playwright at 390 px and 1280 px wide: no page errors, no horizontal overflow. Serve `docs/` with `python3 -m http.server`, because the service worker and sync need http, not file://.
    - **New pop-ups:** a pop-up that covers the page should be `role="dialog"` with `aria-modal="true"`; `overlay.js` then keeps Tab inside it automatically.
 4. Commit as Neil with `git -c user.name="Neil" -c user.email="noreply@users.noreply.github.com" commit`. Then run `git fetch origin main && git push origin main`.
@@ -110,7 +110,10 @@ Neil's choices worth keeping:
   - #2's entry is a placeholder, because Titan's description of #2 repeats #1's.
   - #3 is due on 13 Jan 2027. #4 has no description or date yet; watch Titan's March 2027 solicitations.
   - Listing sites that show To Lose Is to Win's collection blurb for #2 are wrong. So is Titan's series page showing #2 on 17 Feb 2027: release lists and the digital edition confirm 2 Dec.
-- **To Lose Is to Win #2 to #4** are written from Titan's descriptions only. Upgrade them when reviews with plot details appear, or when Neil says what happens, and add quiz questions. None found as of 17 Dec 2026.
+- **To Lose Is to Win:**
+  - #2 was filled in on 22 Dec 2026 from The Dragon's Cache review (9 June 2026) and Titan's description.
+  - #3 and #4 are written from Titan's descriptions only. Upgrade them when reviews with plot details appear, or when Neil says what happens, and add quiz questions.
+  - A lead: AvP Central's page on Mead (avpcentral.com/blade-runner/mead) describes Miyuki's autopsy (tetrodotoxin) and Mead's suspicion of Alura, but doesn't say which issues they come from, so the site doesn't use them yet.
 - **Settled on 9 Dec 2026:**
   - Isobel snapping Selwyn's neck in 2019 #12 is confirmed by AvP Central and The Daily Fandom.
   - Wojciech's rank is still disputed (captain or chief), so the 2019 entries call her Ash's "boss".

@@ -18,7 +18,7 @@ An unofficial fan archive of the Blade Runner saga from 2009 to 2099. It covers 
   - A glossary of terms like the Nexus models, the Blackout and the Voight-Kampff test. Terms in the synopses have a dotted underline; tap one for its definition.
   - A web of connections between the characters. Tap a name to see who they're tied to and how.
   - An original map of California, Nevada and Baja, with Tokyo and the off-world colonies as insets. Tap a place to see the stories set there.
-- **Voight-Kampff tests.** Finishing a story unlocks a short quiz on it. Get four in five right to pass as human. Your best score is kept.
+- **Voight-Kampff tests.** Finishing a story unlocks a short quiz on it. Get four in five right to pass as human. Your best score is kept until you reset your progress.
 - **Reading tracker.** Mark each issue or episode as read, watched or played, see your progress for each story, era and the whole archive, and use Continue to jump to the next unread entry.
 - **Search.** Search every synopsis, character file and story intro from the top bar, or press `/` or Ctrl+K. With the spoiler shield on, matches in unread entries are counted but not shown.
 - **Share links.** Every story banner and every issue or episode has a *Copy link* button. The link opens the archive at that spot, so you can point a friend at one issue. The buttons are hidden in the Claude copy, which has no address of its own.
@@ -58,7 +58,7 @@ Reading progress, quiz scores and the spoiler setting are saved in the visitor's
 | `build.py` | Assembles everything into one page |
 | `docs/` | The built site, served by GitHub Pages, plus its images and fonts |
 | `tools/check.py` | The checks that run on every push (see Checking) |
-| `tools/test_keyboard.py`, `test_share.py`, `test_offline.py`, `test_hardening.py`, `test_motion.py`, `test_nav.py`, `test_official.py` | The browser tests that run beside them: keyboard use of the pop-ups, the copy-link buttons, working offline, the Calm chip, the official links and trailer buttons, and two defensive checks (stored scores, sync setup codes) |
+| `tools/test_keyboard.py`, `test_share.py`, `test_offline.py`, `test_hardening.py`, `test_motion.py`, `test_nav.py`, `test_official.py`, `test_progress.py` | The browser tests that run beside them: keyboard use of the pop-ups, the copy-link buttons, working offline, the Calm chip, the official links and trailer buttons, and two defensive checks (stored scores, sync setup codes) |
 | `tools/make_files.py` | Regenerates `src/pages/people.html` from the character data |
 | `tools/make_images.py` | Renders the link preview card, icons and the screenshots above |
 
@@ -93,11 +93,12 @@ python3 tools/test_hardening.py
 python3 tools/test_motion.py
 python3 tools/test_nav.py
 python3 tools/test_official.py
+python3 tools/test_progress.py
 ```
 
 The first one drives the built site (`docs/`) with the keyboard alone, in Chromium. The four pop-ups that cover the page (search, sync, the ESPER image and the Voight-Kampff test) must keep Tab inside themselves, close on Escape and hand focus back to the control that opened them, and every control on the Lore and Character files pages must show a visible change when it has focus. It takes about a minute and runs in GitHub as a second job.
 
-The others work the same way. `test_share.py` checks the copy-link buttons. `test_offline.py` visits once, switches the network off and checks that every view and font still works and that nothing is fetched from another site. `test_hardening.py` checks that a damaged stored score or a made-up sync setup code can't do anything. `test_motion.py` checks the Calm chip. `test_nav.py` checks the sub-menu marker, the sticky entry strips (that a jumped-to entry lands clear of them), back to top, and that the player shrinks and remembers it. `test_official.py` checks that the official links are safe, that a trailer is only a button until clicked (nothing is requested from YouTube first) and that it plays and closes.
+The others work the same way. `test_share.py` checks the copy-link buttons. `test_offline.py` visits once, switches the network off and checks that every view and font still works and that nothing is fetched from another site. `test_hardening.py` checks that a damaged stored score or a made-up sync setup code can't do anything. `test_motion.py` checks the Calm chip. `test_nav.py` checks the sub-menu marker, the sticky entry strips (that a jumped-to entry lands clear of them), back to top, and that the player shrinks and remembers it. `test_official.py` checks that the official links are safe, that a trailer is only a button until clicked (nothing is requested from YouTube first) and that it plays and closes. `test_progress.py` checks that two open copies keep each other's progress, that a reset clears quiz scores (and stays cleared through sync), that the spoiler shield hides titles that give things away, and that Calm mode leaves the map and connections unboxed.
 
 To refresh the images, you also need [Playwright for Python](https://playwright.dev/python/) with Chromium:
 
@@ -107,4 +108,4 @@ python3 tools/make_images.py
 
 ## Credits
 
-This is an unofficial fan project. Blade Runner is owned by Alcon Entertainment, and the comics are published by Titan Comics. The synopses are original summaries; the sources are listed at the foot of each era. All artwork and music on the site are original and generated in the browser. No official images or audio are used. The typefaces (Chakra Petch, Barlow and Share Tech Mono) are used under the SIL Open Font License; see `src/fonts/LICENSE.txt`.
+This is an unofficial fan project. Blade Runner is owned by Alcon Entertainment, and the comics are published by Titan Comics. The synopses are original summaries; the sources are listed at the foot of each era. All artwork and music on the site are original and generated in the browser. No official images or audio are used. The typefaces (Jost, Sorts Mill Goudy, Michroma, Barlow and Share Tech Mono) are used under the SIL Open Font License; see `src/fonts/LICENSE.txt`.

@@ -4,7 +4,7 @@
    changed different things merge cleanly, and the most recent change to the same entry wins. */
 (function () {
   var R = window.BRReader; if (!R || !window.fetch) return;
-  var TK = 'br-sync-token', GK = 'br-sync-gist', SK = 'br-sync-stamps', LK = 'br-sync-last';
+  var TK = 'br-sync-token', GK = 'br-sync-gist', SK = 'br-sync-stamps', LK = 'br-sync-last', RK = 'br-sync-vk-reset';
   var FILE = 'blade-runner-archive-progress.json', DESC = 'Blade Runner Archive: reading progress (kept in step by the site)';
   var TOKEN_URL = 'https://github.com/settings/tokens/new?scopes=gist&description=Blade%20Runner%20Archive%20sync';
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -19,27 +19,38 @@
   var prev = setOf(R.readIds());
   // entries read before sync was set up count as "read, a long time ago", so they merge as a union
   Object.keys(prev).forEach(function (id) { if (!stamps[id]) stamps[id] = [1, 1]; });
+  // another open copy of the archive may have logged changes since: take the newer stamp for each entry
+  function freshStamps() {
+    var other; try { other = JSON.parse(get(SK) || '{}') || {}; } catch (e) { return; }
+    Object.keys(other).forEach(function (id) { if (Array.isArray(other[id]) && (!stamps[id] || other[id][1] > stamps[id][1])) stamps[id] = other[id]; });
+  }
   function saveStamps() { put(SK, JSON.stringify(stamps)); }
   saveStamps();
   function noteChanges() {
     if (applying) return;
-    var cur = setOf(R.readIds()), now = Date.now(), changed = false;
-    Object.keys(cur).forEach(function (id) { if (!prev[id]) { stamps[id] = [1, now]; changed = true; } });
-    Object.keys(prev).forEach(function (id) { if (!cur[id]) { stamps[id] = [0, now]; changed = true; } });
+    var cur = setOf(R.readIds()), now = Date.now(), changed = false; freshStamps();
+    // a change made in another open copy may be logged already
+    Object.keys(cur).forEach(function (id) { if (!prev[id] && !(stamps[id] && stamps[id][0] === 1)) { stamps[id] = [1, now]; changed = true; } });
+    Object.keys(prev).forEach(function (id) { if (!cur[id] && !(stamps[id] && stamps[id][0] === 0)) { stamps[id] = [0, now]; changed = true; } });
     prev = cur;
     if (changed) { saveStamps(); soon(); }
   }
   R.onChange(function () { setTimeout(noteChanges, 0); });
   window.addEventListener('br:scores', function () { soon(); });
+  // scores merge by keeping the better one, so a reset needs a time of its own or the old scores would come back
+  function vkReset() { return +get(RK) || 0; }
+  window.addEventListener('br:scores-reset', function () { put(RK, String(Date.now())); soon(); });
 
   // ---------- state in the gist ----------
   function snapshot() {
     var read = {}; Object.keys(stamps).sort().forEach(function (id) { read[id] = stamps[id]; });
     var vk = window.BRQuiz ? window.BRQuiz.scores() : {}, vks = {}; Object.keys(vk).sort().forEach(function (k) { vks[k] = vk[k]; });
-    return { v: 1, read: read, vk: vks };
+    var snap = { v: 1, read: read, vk: vks }; if (vkReset()) snap.vkReset = vkReset();
+    return snap;
   }
   function merge(remote) {
     if (!remote || remote.v !== 1) return;
+    freshStamps();
     Object.keys(remote.read || {}).forEach(function (id) {
       var r = remote.read[id]; if (!Array.isArray(r) || r.length !== 2) return;
       if (!stamps[id] || r[1] > stamps[id][1]) stamps[id] = [r[0] ? 1 : 0, +r[1] || 0];
@@ -47,7 +58,9 @@
     saveStamps();
     var want = Object.keys(stamps).filter(function (id) { return stamps[id][0] === 1; }).sort(), have = R.readIds().sort();
     if (want.join() !== have.join()) { applying = true; try { R.replace(want); } finally { applying = false; } prev = setOf(R.readIds()); }
-    if (window.BRQuiz && remote.vk) window.BRQuiz.merge(remote.vk);
+    var theirs = +remote.vkReset || 0;
+    if (window.BRQuiz && theirs > vkReset()) { window.BRQuiz.reset(true); put(RK, String(theirs)); }
+    if (window.BRQuiz && remote.vk && theirs >= vkReset()) window.BRQuiz.merge(remote.vk);
   }
 
   // ---------- GitHub ----------
@@ -86,7 +99,8 @@
     return findGist().then(readGist).then(function (remote) {
       merge(remote);
       var mine = snapshot();
-      if (!remote || JSON.stringify({ v: remote.v, read: sortKeys(remote.read), vk: sortKeys(remote.vk) }) !== JSON.stringify(mine)) {
+      var had = remote && { v: remote.v, read: sortKeys(remote.read), vk: sortKeys(remote.vk) }; if (had && remote.vkReset) had.vkReset = +remote.vkReset;
+      if (!remote || JSON.stringify(had) !== JSON.stringify(mine)) {
         pushed = true; return api('PATCH', '/gists/' + gist, { files: content(mine) });
       }
     }).then(function () {

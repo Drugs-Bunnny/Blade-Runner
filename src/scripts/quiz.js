@@ -4,10 +4,16 @@
   var L = window.BR_LORE, R = window.BRReader; if (!L || !L.quiz || !R) return;
   var Q = L.quiz, KEY = 'br-vk', best = {};
   // stored scores are used in the button text, so keep only real numbers for real stories
-  try {
-    var saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {};
-    Object.keys(saved).forEach(function (k) { var v = +saved[k]; if (Q[k] && isFinite(v) && v >= 0 && v <= Q[k].length) best[k] = v; });
-  } catch (e) {}
+  // every open copy of the archive shares them, so they are read again before each change
+  function refresh() {
+    try {
+      var raw = localStorage.getItem(KEY); if (raw === null) return;
+      var saved = JSON.parse(raw) || {}, fresh = {};
+      Object.keys(saved).forEach(function (k) { var v = +saved[k]; if (Q[k] && isFinite(v) && v >= 0 && v <= Q[k].length) fresh[k] = v; });
+      best = fresh;
+    } catch (e) {}
+  }
+  refresh();
   function save() { try { localStorage.setItem(KEY, JSON.stringify(best)); } catch (e) {} window.dispatchEvent(new Event('br:scores')); }
   function sfx(n) { window.dispatchEvent(new CustomEvent('br:sfx', { detail: n })); }
   var ANCHOR = { i: '#origins', tn: '#tokyo', tw: '#tokyo2', dh: '#tokyo3', f: '#film82', gm: '#game97', b: '#br2019', bo: '#blackout', c: '#br2029', l: '#lotus',
@@ -38,6 +44,7 @@
   }
   function pass(n) { return Math.ceil(n * .8); }
   R.onChange(function () { setTimeout(paintButtons, 0); }); paintButtons();
+  window.addEventListener('storage', function (e) { if (e.key === KEY || e.key === null) { if (e.key === null || e.newValue === null) best = {}; else refresh(); paintButtons(); } });
 
   // ---------- the test ----------
   var dlg = document.createElement('div'); dlg.id = 'vk'; dlg.className = 'vk'; dlg.hidden = true;
@@ -70,7 +77,11 @@
     if (ok) score++;
     needle(ok ? 25 + Math.random() * 10 : 70 + Math.random() * 25, ok ? 20 : 60 + Math.random() * 30);
     Array.prototype.forEach.call(body.querySelectorAll('.vk-o'), function (b, n) {
-      b.disabled = true; if (q.opts[n] === q.right) b.classList.add('right'); else if (n === i) b.classList.add('wrong');
+      b.disabled = true;
+      var right = q.opts[n] === q.right; if (!right && n !== i) return;
+      b.classList.add(right ? 'right' : 'wrong');
+      // say it in words too, not only in colour
+      var tag = document.createElement('span'); tag.className = 'vk-tag'; tag.textContent = right ? (n === i ? '✓ Correct' : '✓ Right answer') : '✕ Your answer'; b.appendChild(tag);
     });
     sfx(ok ? 'mark' : 'unmark');
     var next = document.createElement('button'); next.type = 'button'; next.className = 'vk-next';
@@ -79,6 +90,7 @@
   }
   function result() {
     var n = qs.length, passed = score >= pass(n);
+    refresh();
     if (best[story] === undefined || score > best[story]) { best[story] = score; save(); }
     needle(passed ? 22 : 88, passed ? 18 : 80);
     body.innerHTML = '<div class="vk-res ' + (passed ? 'ok' : 'no') + '"><div class="vk-verdict">' + (passed ? 'HUMAN' : 'INCONCLUSIVE') + '</div>' +
@@ -99,9 +111,14 @@
   window.BRQuiz = {
     open: open,
     scores: function () { return JSON.parse(JSON.stringify(best)); },
+    // forget every score; "quiet" is for sync, when another device did the resetting
+    reset: function (quiet) {
+      best = {}; try { localStorage.setItem(KEY, '{}'); } catch (e) {} paintButtons();
+      if (!quiet) window.dispatchEvent(new Event('br:scores-reset'));
+    },
     // keep the better of two scores for each story (used by sync)
     merge: function (other) {
-      var changed = false;
+      var changed = false; refresh();
       Object.keys(other || {}).forEach(function (k) { var v = +other[k]; if (Q[k] && v >= 0 && v <= Q[k].length && (best[k] === undefined || v > best[k])) { best[k] = v; changed = true; } });
       if (changed) { try { localStorage.setItem(KEY, JSON.stringify(best)); } catch (e) {} paintButtons(); }
       return changed;

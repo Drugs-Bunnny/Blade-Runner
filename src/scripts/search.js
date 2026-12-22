@@ -129,8 +129,8 @@
   }
   function flash(id) {
     var el = document.getElementById(id); if (!el) return;
-    el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit');
-    setTimeout(function () { el.classList.remove('hit'); }, 2400);
+    el.classList.remove('jumped'); void el.offsetWidth; el.classList.add('jumped');
+    setTimeout(function () { el.classList.remove('jumped'); }, 2400);
   }
 
   var timer = null;

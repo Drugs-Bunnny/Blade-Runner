@@ -9,7 +9,7 @@ html[data-motion="reduced"] .buzz, html[data-motion="reduced"] .origami.fold svg
 html[data-motion="reduced"] .vk-iris i { animation: none; }
 html[data-motion="reduced"] .vk-meters b i, html[data-motion="reduced"] .vk-iris { transition: none; }
 html[data-motion="reduced"] #score .eq i { animation: none; height: 70%; }
-html[data-motion="reduced"] .hit { animation: none; outline: 2px solid var(--amber); }
+html[data-motion="reduced"] .jumped { animation: none; outline: 2px solid var(--amber); }
 html[data-motion="reduced"] .rb-sync[data-state="busy"] .dot, html[data-motion="reduced"] .sd-state[data-state="busy"] .dot { animation: none; }
 /* and nothing else should ease or slide */
 html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-motion="reduced"] *::after { transition-duration: .01ms !important; }

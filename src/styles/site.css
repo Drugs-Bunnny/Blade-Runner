@@ -173,14 +173,14 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .sr-snip { font-size: .92rem; line-height: 1.5; color: var(--dim); }
 .sr mark { background: rgba(255,179,71,.22); color: var(--ink); padding: 0 1px; }
 html.searching { overflow: hidden; }
-.hit { animation: hit 2.4s ease-out; }
-@keyframes hit { 0%, 30% { box-shadow: 0 0 0 2px var(--amber), 0 0 40px -6px var(--glow-amber); } 100% { box-shadow: none; } }
+.jumped { animation: jumped 2.4s ease-out; }
+@keyframes jumped { 0%, 30% { box-shadow: 0 0 0 2px var(--amber), 0 0 40px -6px var(--glow-amber); } 100% { box-shadow: none; } }
 @media (max-width: 640px) {
   .searchpanel { padding: calc(8px + env(safe-area-inset-top, 0px)) 8px 8px; }
   .sp-box { max-height: calc(100vh - 16px); max-height: calc(100dvh - 16px); }
   #searchinput { font-size: 16px; }
 }
-@media (prefers-reduced-motion: reduce) { .hit { animation: none; outline: 2px solid var(--amber); } }
+@media (prefers-reduced-motion: reduce) { .jumped { animation: none; outline: 2px solid var(--amber); } }
 
 /* ---------- finding your way ---------- */
 nav.bar .sub { position: relative; align-items: center; }

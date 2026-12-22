@@ -28,7 +28,12 @@
   function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function save(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* storage blocked: keep going in memory */ } }
   var read = {};
-  try { (JSON.parse(load(KEY) || '[]') || []).forEach(function (id) { read[id] = true; }); } catch (e) { read = {}; }
+  // the saved list is shared by every open copy of the archive, so it is read again before each change
+  function refresh() {
+    var raw = load(KEY); if (raw === null) return;   // nothing saved, or storage blocked: keep what is in memory
+    try { var fresh = {}; (JSON.parse(raw) || []).forEach(function (id) { fresh[id] = true; }); read = fresh; } catch (e) { /* damaged: keep what is in memory */ }
+  }
+  refresh();
   var shield = load(SKEY) === '1';
   var revealed = {};
 
@@ -130,12 +135,13 @@
     if (reset) { var armed = null;
       reset.addEventListener('click', function () {
         if (!armed) { reset.textContent = 'Tap again to clear'; reset.classList.add('armed'); armed = setTimeout(function () { reset.textContent = 'Reset progress'; reset.classList.remove('armed'); armed = null; }, 4000); return; }
-        clearTimeout(armed); armed = null; read = {}; revealed = {}; save(KEY, '[]'); reset.textContent = 'Progress cleared'; reset.classList.remove('armed');
+        clearTimeout(armed); armed = null; read = {}; revealed = {}; save(KEY, '[]'); if (window.BRQuiz) window.BRQuiz.reset(); reset.textContent = 'Progress cleared'; reset.classList.remove('armed');
         setTimeout(function () { reset.textContent = 'Reset progress'; }, 2000); paint(); });
     }
   });
 
   function set(ids, on) {
+    refresh();
     ids.forEach(function (id) { if (on) read[id] = true; else delete read[id]; });
     save(KEY, JSON.stringify(Object.keys(read))); paint();
   }
@@ -187,6 +193,12 @@
     });
   }
   paint();
+  // another open copy changed something: show it here too (a null key means the storage was cleared)
+  window.addEventListener('storage', function (e) {
+    if (e.key !== KEY && e.key !== SKEY && e.key !== null) return;
+    if (load(KEY) === null) read = {}; else refresh();
+    shield = load(SKEY) === '1'; paint();
+  });
   // the tracker's API, used by search, lore, quizzes and sync
   window.BRReader = {
     isRead: function (id) { return !!read[id]; },
