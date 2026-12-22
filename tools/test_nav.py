@@ -45,6 +45,7 @@ def geometry(pg, entry):
 
 def run(browser, url, width, height, label):
     ctx = browser.new_context(viewport={"width": width, "height": height}, reduced_motion="reduce")
+    ctx.add_init_script("localStorage.setItem('br-shield', '0')")   # a returning reader: no spoiler question in the way
     pg = ctx.new_page()
     errors = []
     pg.on("pageerror", lambda e: errors.append(str(e)))

@@ -35,6 +35,10 @@
   }
   refresh();
   var shield = load(SKEY) === '1';
+  // Someone opening a shared link for the first time hasn't been asked about spoilers yet: start with the
+  // shield on and ask. Nothing is saved until they answer.
+  var ask = null, asking = /^#.+/.test(location.hash) && location.hash !== '#archive' && load(KEY) === null && load(SKEY) === null;
+  if (asking) shield = true;
   var revealed = {};
 
   var cards = Array.prototype.slice.call(document.querySelectorAll('article.issue[id]'));
@@ -130,7 +134,7 @@
     var m = meter('rb-meter'); bar.querySelector('.rb-prog').appendChild(m);
     meters.push({ el: m, ids: scope.map(function (a) { return a.id; }), label: whole ? 'Whole archive' : 'This era' });
     bars.push({ el: bar, scope: scope, all: all });
-    bar.querySelector('.rb-shield').addEventListener('click', function () { shield = !shield; save(SKEY, shield ? '1' : '0'); revealed = {}; paint(); });
+    bar.querySelector('.rb-shield').addEventListener('click', function () { setShield(!shield); });
     var reset = bar.querySelector('.rb-reset');
     if (reset) { var armed = null;
       reset.addEventListener('click', function () {
@@ -140,6 +144,11 @@
     }
   });
 
+  function setShield(on) {
+    shield = on; save(SKEY, on ? '1' : '0'); revealed = {}; asking = false;
+    if (ask) { ask.remove(); ask = null; }
+    paint();
+  }
   function set(ids, on) {
     refresh();
     ids.forEach(function (id) { if (on) read[id] = true; else delete read[id]; });
@@ -193,11 +202,25 @@
     });
   }
   paint();
+  if (asking) {
+    ask = document.createElement('section'); ask.className = 'askshield'; ask.setAttribute('aria-label', 'Spoilers');
+    ask.innerHTML = '<p role="status"></p><div><button type="button" class="as-hide">Keep hidden</button><button type="button" class="as-show">Show everything</button></div>';
+    document.body.insertBefore(ask, document.body.firstChild);
+    ask.querySelector('p').textContent = 'This archive tells every story to the end. Spoilers are hidden until you mark an entry as read, or tap it.';
+    var answer = function (on) {
+      setShield(on);
+      // the button that had focus is gone: carry on from the switch that changes this later
+      var sw = document.querySelector('.view:not([hidden]) .rb-shield'); if (sw) sw.focus({ preventScroll: true });
+    };
+    ask.querySelector('.as-hide').addEventListener('click', function () { answer(true); });
+    ask.querySelector('.as-show').addEventListener('click', function () { answer(false); });
+  }
   // another open copy changed something: show it here too (a null key means the storage was cleared)
   window.addEventListener('storage', function (e) {
     if (e.key !== KEY && e.key !== SKEY && e.key !== null) return;
     if (load(KEY) === null) read = {}; else refresh();
-    shield = load(SKEY) === '1'; paint();
+    if (load(SKEY) !== null || !asking) { shield = load(SKEY) === '1'; asking = false; if (ask) { ask.remove(); ask = null; } }
+    paint();
   });
   // the tracker's API, used by search, lore, quizzes and sync
   window.BRReader = {

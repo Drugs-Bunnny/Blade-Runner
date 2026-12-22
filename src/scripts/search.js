@@ -75,6 +75,42 @@
     out.sort(function (a, b) { return b.score - a.score || a.order - b.order; });
     return out;
   }
+  // ---------- spelling: when a word appears nowhere, try the nearest one that does ----------
+  // edit distance, counting two swapped letters as one slip; gives up past the limit
+  function distance(a, b, limit) {
+    if (Math.abs(a.length - b.length) > limit) return limit + 1;
+    var before = [], prev = [], cur, i, j;
+    for (j = 0; j <= b.length; j++) prev[j] = j;
+    for (i = 1; i <= a.length; i++) {
+      cur = [i]; var low = i;
+      for (j = 1; j <= b.length; j++) {
+        var same = a.charAt(i - 1) === b.charAt(j - 1);
+        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (same ? 0 : 1));
+        if (i > 1 && j > 1 && a.charAt(i - 1) === b.charAt(j - 2) && a.charAt(i - 2) === b.charAt(j - 1)) cur[j] = Math.min(cur[j], before[j - 2] + 1);
+        if (cur[j] < low) low = cur[j];
+      }
+      if (low > limit) return limit + 1;
+      before = prev; prev = cur;
+    }
+    return prev[b.length];
+  }
+  function respell(q) {
+    var terms = splitTerms(q), changed = false, vocab = null;
+    var out = terms.map(function (t) {
+      if (t.length < 4 || items.some(function (it) { return it.nAll.indexOf(' ' + t) >= 0; })) return t;
+      // only words the reader may already see, so a correction never gives a hidden name away
+      if (!vocab) { vocab = {}; items.forEach(function (it) { if (!locked(it)) it.nAll.trim().split(' ').forEach(function (w) { if (w.length > 3) vocab[w] = (vocab[w] || 0) + (it.nTitle.indexOf(' ' + w + ' ') >= 0 ? 5 : 1); }); }); }
+      var limit = t.length > 6 ? 2 : 1, best = null, bestCost = limit + 1;
+      Object.keys(vocab).forEach(function (w) {
+        var d = distance(t, w, limit); if (d > limit) return;
+        var cost = d + (w.charAt(0) === t.charAt(0) ? 0 : .5) - Math.min(vocab[w], 40) / 100;   // same first letter and common words win ties
+        if (cost < bestCost) { bestCost = cost; best = w; }
+      });
+      if (best) { changed = true; return best; }
+      return t;
+    });
+    return changed ? out.join(' ') : null;
+  }
   function snippet(it, terms) {
     var src = it.text || it.sub, n = norm(src), at = -1;
     for (var i = 0; i < terms.length && at < 0; i++) { var p0 = -1; while ((p0 = n.indexOf(terms[i], p0 + 1)) >= 0) if (isWordStart(n, p0)) { at = p0; break; } }
@@ -105,7 +141,8 @@
     if (restore && opener && opener.focus) opener.focus();
   }
   function run() {
-    var q = input.value, terms = splitTerms(q), res = search(q);
+    var q = input.value, terms = splitTerms(q), res = search(q), fixed = res.length ? null : respell(q);
+    if (fixed) { var again = search(fixed); if (again.length) { res = again; terms = splitTerms(fixed); } else fixed = null; }
     active = -1; list.innerHTML = '';
     if (!terms.length) { status.textContent = 'Search ' + items.length + ' entries, files and stories. Try a name, a place or a line you remember.'; return; }
     var shown = res.filter(function (r) { return !locked(r.it); }), hidden = res.length - shown.length;
@@ -118,6 +155,7 @@
       li.appendChild(a); list.appendChild(li);
     });
     var msg = shown.length ? shown.length + (shown.length === 1 ? ' match' : ' matches') + (shown.length > 40 ? ', showing the best 40' : '') : 'No matches';
+    if (fixed) msg = 'Nothing for “' + q.trim() + '”. Showing “' + fixed + '”: ' + msg.toLowerCase();
     if (hidden) msg += ' · ' + hidden + ' more in entries you haven’t read (spoiler shield is on)';
     status.textContent = msg + '.';
   }
